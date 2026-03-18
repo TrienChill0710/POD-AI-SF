@@ -1,0 +1,528 @@
+/* ═══════════════════════════════════════════════
+   RESET & BASE
+   ═══════════════════════════════════════════════ */
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background: #3a3a3c;
+}
+
+/* ═══════════════════════════════════════════════
+   OVERLAY
+   ═══════════════════════════════════════════════ */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 20px;
+  animation: overlayFadeIn 0.3s ease-out;
+}
+
+@keyframes overlayFadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* ═══════════════════════════════════════════════
+   MODAL CARD
+   ═══════════════════════════════════════════════ */
+.modal {
+  background: #ffffff;
+  border-radius: 20px;
+  width: 100%;
+  max-width: 380px;
+  padding: 0 16px 16px;
+  box-shadow:
+    0 24px 80px rgba(0, 0, 0, 0.25),
+    0 4px 16px rgba(0, 0, 0, 0.1);
+  animation: modalSlideIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  transform-origin: center center;
+}
+
+@keyframes modalSlideIn {
+  0% {
+    opacity: 0;
+    transform: translateY(30px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* ═══════════════════════════════════════════════
+   HEADER
+   ═══════════════════════════════════════════════ */
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  padding: 18px 0 14px;
+}
+
+.modal-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #1a1a1a;
+  letter-spacing: -0.2px;
+}
+
+.close-btn {
+  position: absolute;
+  right: -4px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 32px;
+  height: 32px;
+  border: none;
+  background: transparent;
+  color: #999;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.close-btn:hover {
+  background-color: #f0f0f0;
+  color: #666;
+}
+
+.close-btn:active {
+  background-color: #e5e5e5;
+  color: #333;
+}
+
+/* ═══════════════════════════════════════════════
+   PREVIEW IMAGE AREA
+   ═══════════════════════════════════════════════ */
+.preview-area {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 12px;
+  overflow: hidden;
+  position: relative;
+  background: #f0ebe5;
+}
+
+/* Ambient pastel gradient - matching screenshot */
+.ambient-gradient {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 15% 30%, rgba(240, 190, 150, 0.7) 0%, transparent 55%),
+    radial-gradient(ellipse at 85% 25%, rgba(180, 200, 230, 0.65) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 80%, rgba(220, 195, 190, 0.5) 0%, transparent 50%),
+    radial-gradient(ellipse at 30% 60%, rgba(200, 185, 210, 0.4) 0%, transparent 45%),
+    linear-gradient(135deg, #f2caa3 0%, #e4c5b8 25%, #d8c5d0 50%, #c5cbe5 75%, #b5ceef 100%);
+  background-size: 200% 200%;
+  animation: gradientDrift 8s ease-in-out infinite;
+  transition: opacity 1s ease-out;
+}
+
+@keyframes gradientDrift {
+  0%, 100% { background-position: 0% 50%; }
+  25%      { background-position: 50% 0%; }
+  50%      { background-position: 100% 50%; }
+  75%      { background-position: 50% 100%; }
+}
+
+/* Dot loader */
+.loader {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  margin-top: -3px;
+  margin-left: -3px;
+  color: rgba(255, 255, 255, 0.85);
+  width: 6px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  z-index: 2;
+  filter: blur(1.5px);
+  transition: opacity 0.5s ease-out;
+  animation:
+    l37-1 .75s infinite linear alternate,
+    l37-2 1.5s infinite linear;
+}
+
+@keyframes l37-1 {
+  0%,
+  20%  { box-shadow: 30px 0 0 3px, 10px 0 0 3px, -10px 0 0 3px, -30px 0 0 3px; }
+  60%,
+  100% { box-shadow: 12px 0 0 3px, 14px 0 0 6px, -14px 0 0 6px, -12px 0 0 3px; }
+}
+
+@keyframes l37-2 {
+  0%, 25%   { transform: rotate(0); }
+  50%, 100% { transform: rotate(.5turn); }
+}
+
+/* ═══════════════════════════════════════════════
+   PRODUCT IMAGE — BLURRED IMAGE REVEAL
+   Bottom: blur 28→0 animation (whole image gradually clears)
+   Top:    sharp + gradient mask sweep (top clears first)
+   Both fire simultaneously for a scanner/LQIP effect
+   ═══════════════════════════════════════════════ */
+
+/* Shared base */
+.product-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  will-change: filter, opacity, transform;
+}
+
+/* ── Bottom layer: animated blur reduction ── */
+.product-image--blur {
+  z-index: 3;
+  filter: blur(28px) brightness(0.92) saturate(1.1);
+  transform: scale(1.03);
+}
+
+/* Phase 1: fade in (image appears, heavily blurred) */
+.product-image--blur.reveal-active {
+  opacity: 1;
+  transition: opacity 0.6s ease-out;
+}
+
+/* Phase 2: blur animates down 28→0 over 2.5s */
+.product-image--blur.reveal-unblur {
+  opacity: 1;
+  animation: blurReduce 2.5s ease-out forwards;
+}
+
+@keyframes blurReduce {
+  0%   { filter: blur(28px) brightness(0.92) saturate(1.1); transform: scale(1.03); }
+  30%  { filter: blur(18px) brightness(0.94) saturate(1.07); transform: scale(1.02); }
+  60%  { filter: blur(8px)  brightness(0.97) saturate(1.03); transform: scale(1.01); }
+  85%  { filter: blur(2px)  brightness(0.99) saturate(1.01); transform: scale(1.003); }
+  100% { filter: blur(0px)  brightness(1)    saturate(1);    transform: scale(1); }
+}
+
+/* Final: lock sharp state */
+.product-image--blur.reveal-done {
+  opacity: 1;
+  filter: blur(0px) brightness(1) saturate(1);
+  transform: scale(1);
+}
+
+/* ── Top layer: sharp image with mask sweep ── */
+.product-image--sharp {
+  z-index: 4;
+  filter: none;
+  transform: scale(1);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 0%);
+          mask-image: linear-gradient(to bottom, #000 0%, transparent 0%);
+}
+
+/* Mask sweeps top→bottom over 2.8s (slightly longer than blur for overlap) */
+.product-image--sharp.reveal-sweep {
+  opacity: 1;
+  animation: maskSweep 2.8s cubic-bezier(0.22, 0.6, 0.36, 1) forwards;
+}
+
+@keyframes maskSweep {
+  0%   {
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 0%);
+            mask-image: linear-gradient(to bottom, #000 0%, transparent 0%);
+  }
+  20%  {
+    -webkit-mask-image: linear-gradient(to bottom, #000 12%, transparent 22%);
+            mask-image: linear-gradient(to bottom, #000 12%, transparent 22%);
+  }
+  50%  {
+    -webkit-mask-image: linear-gradient(to bottom, #000 42%, transparent 55%);
+            mask-image: linear-gradient(to bottom, #000 42%, transparent 55%);
+  }
+  80%  {
+    -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent 88%);
+            mask-image: linear-gradient(to bottom, #000 72%, transparent 88%);
+  }
+  100% {
+    -webkit-mask-image: linear-gradient(to bottom, #000 90%, transparent 100%);
+            mask-image: linear-gradient(to bottom, #000 90%, transparent 100%);
+  }
+}
+
+/* Fully revealed: remove mask */
+.product-image--sharp.reveal-done {
+  opacity: 1;
+  -webkit-mask-image: none;
+          mask-image: none;
+}
+
+/* ── Scan-line — thin subtle white streak ── */
+.preview-area::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 4px;
+  z-index: 5;
+  pointer-events: none;
+  opacity: 0;
+  border-radius: 2px;
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(255, 255, 255, 0.22) 50%,
+    transparent 100%
+  );
+  box-shadow: 0 0 10px 1px rgba(255, 255, 255, 0.06);
+  will-change: top, opacity;
+}
+
+.preview-area.scanning::after {
+  animation: scanLine 2.8s cubic-bezier(0.22, 0.6, 0.36, 1) forwards;
+}
+
+@keyframes scanLine {
+  0%   { top: 0%;   opacity: 0; }
+  5%   { opacity: 0.6; }
+  80%  { opacity: 0.4; }
+  100% { top: 100%; opacity: 0; }
+}
+
+/* ═══════════════════════════════════════════════
+   PROGRESS SECTION
+   ═══════════════════════════════════════════════ */
+.progress-section {
+  padding: 14px 0 12px;
+}
+
+.progress-info {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.progress-label {
+  font-size: 14px;
+  font-weight: 400;
+  color: #1a1a1a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 80%;
+  line-height: 1.4;
+}
+
+.progress-value {
+  font-size: 14px;
+  font-weight: 500;
+  color: #666;
+  flex-shrink: 0;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+
+.progress-track {
+  width: 100%;
+  height: 4px;
+  background: #e8e8e8;
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #1E90FF, #42A5F5);
+  border-radius: 2px;
+  transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+}
+
+/* Shimmer effect on progress bar */
+.progress-fill::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.35) 50%,
+    transparent 100%
+  );
+  animation: shimmer 1.8s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  0%   { transform: translateX(-100%); }
+  100% { transform: translateX(200%); }
+}
+
+/* ═══════════════════════════════════════════════
+   ACTION BUTTON
+   ═══════════════════════════════════════════════ */
+.action-btn {
+  width: 100%;
+  height: 48px;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  font-family: 'Inter', sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  outline: none;
+}
+
+/* Loading / disabled state — light blue (matches Figma 5526-153135) */
+.action-btn.loading {
+  background: #D6EEFF;
+  color: #2B8CE6;
+  border-color: transparent;
+  cursor: default;
+  opacity: 0.9;
+}
+
+/* Completed state — solid blue (matches Figma) */
+.action-btn.completed {
+  background: #2196F3;
+  color: #ffffff;
+  border-color: transparent;
+  cursor: pointer;
+  opacity: 1;
+}
+
+.action-btn.completed:hover {
+  background: #1E88E5;
+}
+
+.action-btn.completed:active {
+  transform: scale(0.98);
+  background: #1976D2;
+}
+
+/* Spinner rotation */
+.spinner-icon {
+  animation: spin 1s linear infinite;
+  flex-shrink: 0;
+}
+
+.spinner-icon.hidden {
+  display: none;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+/* ═══════════════════════════════════════════════
+   CLOSE / DISMISS ANIMATIONS
+   ═══════════════════════════════════════════════ */
+.overlay.closing {
+  animation: overlayFadeOut 0.3s ease-in forwards;
+}
+
+.modal.closing {
+  animation: modalSlideOut 0.3s ease-in forwards;
+}
+
+@keyframes overlayFadeOut {
+  from { opacity: 1; }
+  to   { opacity: 0; }
+}
+
+@keyframes modalSlideOut {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(20px) scale(0.97);
+  }
+}
+
+/* ═══════════════════════════════════════════════
+   FADE HELPERS
+   ═══════════════════════════════════════════════ */
+.fade-out {
+  opacity: 0 !important;
+  pointer-events: none;
+}
+
+/* ═══════════════════════════════════════════════
+   RESPONSIVE — MOBILE SHEET STYLE
+   ═══════════════════════════════════════════════ */
+@media (max-width: 480px) {
+  .overlay {
+    padding: 0;
+    align-items: flex-end;
+  }
+
+  .modal {
+    border-radius: 20px 20px 0 0;
+    max-width: 100%;
+    padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    animation: modalSlideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  @keyframes modalSlideUp {
+    0% {
+      opacity: 0;
+      transform: translateY(100%);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .modal.closing {
+    animation: modalSlideDown 0.3s ease-in forwards;
+  }
+
+  @keyframes modalSlideDown {
+    from {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    to {
+      opacity: 0;
+      transform: translateY(100%);
+    }
+  }
+}
+
+/* ═══════════════════════════════════════════════
+   ACCESSIBILITY — REDUCED MOTION
+   ═══════════════════════════════════════════════ */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

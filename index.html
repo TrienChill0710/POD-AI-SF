@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="Preview your custom design on products — POD AI">
+  <title>Preview Design - POD AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Dark overlay backdrop -->
+  <div class="overlay" id="overlay">
+
+    <!-- Modal card -->
+    <div class="modal" id="modal">
+      
+      <!-- Header -->
+      <div class="modal-header">
+        <h2 class="modal-title">Preview design</h2>
+        <button class="close-btn" id="closeBtn" aria-label="Close preview">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+            <path d="M1 1L13 13M13 1L1 13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Image preview area -->
+      <div class="preview-area" id="previewArea">
+        <!-- Animated ambient gradient -->
+        <div class="ambient-gradient" id="ambientGradient"></div>
+        <!-- Dot loader -->
+        <div class="loader" id="dotLoader"></div>
+        <!-- Product preview: blurred layer (bottom) -->
+        <img src="" alt="" class="product-image product-image--blur" id="productImage">
+        <!-- Product preview: sharp layer (top, clip-path reveal) -->
+        <img src="" alt="Design Preview" class="product-image product-image--sharp" id="productImageSharp">
+      </div>
+
+      <!-- Progress section -->
+      <div class="progress-section" id="progressSection">
+        <div class="progress-info">
+          <span class="progress-label" id="progressLabel">Appling Number of Dogs...</span>
+          <span class="progress-value" id="progressValue">0%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+
+      <!-- Action button -->
+      <button class="action-btn loading" id="actionBtn" disabled>
+        <svg class="spinner-icon" id="spinnerIcon" width="18" height="18" viewBox="0 0 18 18" fill="none">
+          <circle cx="9" cy="9" r="7.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-dasharray="32 15"/>
+        </svg>
+        <span class="action-label" id="actionLabel">Starting</span>
+      </button>
+
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
